@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="360" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#08162B" />
+      <stop offset="100%" stop-color="#143663" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg3)" />
+  <circle cx="510" cy="285" r="110" fill="#0066FF" fill-opacity="0.18" />
+  <rect x="92" y="72" width="456" height="216" rx="18" fill="#0E2544" stroke="#2563EB" stroke-opacity="0.5" stroke-width="2" />
+  <rect x="148" y="204" width="42" height="52" rx="8" fill="#1D4ED8" />
+  <rect x="214" y="176" width="42" height="80" rx="8" fill="#2563EB" />
+  <rect x="280" y="150" width="42" height="106" rx="8" fill="#3B82F6" />
+  <rect x="346" y="122" width="42" height="134" rx="8" fill="#0066FF" />
+  <rect x="412" y="98" width="42" height="158" rx="8" fill="#FFFFFF" fill-opacity="0.92" />
+  <path d="M164 176 L235 148 L301 128 L367 104 L433 82" stroke="#60A5FA" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" />
+  <polygon points="484,104 494,122 474,122" fill="#60A5FA" />
+  <rect x="470" y="132" width="28" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.7" />
+</svg>

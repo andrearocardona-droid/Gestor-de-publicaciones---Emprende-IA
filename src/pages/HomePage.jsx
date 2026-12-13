@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PostCard from '../components/PostCard.jsx'
 import StateFeedback from '../components/StateFeedback.jsx'
 import { getPosts, getUsers } from '../services/api.js'
+import { CATEGORIES } from '../utils/editorialCatalog.js'
 
 const RECENT_POSTS_LIMIT = 4
 
@@ -29,7 +30,7 @@ function HomePage() {
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError(
-            err.message || 'No se pudo cargar la información del dashboard.'
+            err.message || 'No se pudo cargar la información del panel.'
           )
         }
       } finally {
@@ -56,21 +57,25 @@ function HomePage() {
     <section className="page-section dashboard">
       <header className="dashboard-hero">
         <div className="dashboard-hero__content">
-          <span className="page-badge">Panel principal</span>
-          <h1 className="page-title">Bienvenido al Gestor de Publicaciones</h1>
-          <p className="page-description">
-            Supervisa la actividad general de la plataforma, consulta los
-            autores registrados y administra las publicaciones desde un solo
-            lugar.
+          <span className="hero-eyebrow">
+            EmprendeIA · Emprendimiento, Innovación e IA
+          </span>
+          <h1 className="hero-title">
+            Impulsa tu emprendimiento con inteligencia artificial e innovación
+          </h1>
+          <p className="hero-description">
+            Medio digital educativo para quienes desean crear negocios, dominar
+            el marketing digital, cuidar la rentabilidad financiera y multiplicar
+            su productividad con herramientas prácticas de IA.
           </p>
         </div>
 
         <div className="dashboard-hero__actions">
-          <Link to="/usuarios" className="btn btn-secondary">
-            Ir a Usuarios
+          <Link to="/publicaciones" className="btn btn-electric">
+            Explorar publicaciones
           </Link>
-          <Link to="/publicaciones" className="btn btn-primary">
-            Ir a Publicaciones
+          <Link to="/usuarios" className="btn btn-hero-outline">
+            Ver autores
           </Link>
         </div>
       </header>
@@ -78,7 +83,7 @@ function HomePage() {
       {loading && (
         <StateFeedback
           type="loading"
-          message="Cargando resumen del dashboard..."
+          message="Cargando resumen de contenidos y autores..."
         />
       )}
 
@@ -95,32 +100,66 @@ function HomePage() {
           <div className="dashboard-stats" aria-label="Indicadores principales">
             <article className="stat-card">
               <div className="stat-card__top">
-                <span className="stat-card__label">Total de usuarios</span>
-                <span className="stat-card__badge">GET /users</span>
+                <span className="stat-card__label">Total de autores</span>
+                <span className="stat-card__badge">Comunidad</span>
               </div>
               <p className="stat-card__value">{users.length}</p>
               <p className="stat-card__hint">
-                Autores activos disponibles en el directorio.
+                Colaboradores activos creando contenido sobre negocios e IA.
               </p>
               <Link to="/usuarios" className="stat-card__link">
-                Explorar usuarios →
+                Explorar autores →
               </Link>
             </article>
 
             <article className="stat-card">
               <div className="stat-card__top">
                 <span className="stat-card__label">Total de publicaciones</span>
-                <span className="stat-card__badge">GET /posts</span>
+                <span className="stat-card__badge">Biblioteca</span>
               </div>
               <p className="stat-card__value">{posts.length}</p>
               <p className="stat-card__hint">
-                Artículos registrados en JSONPlaceholder.
+                Artículos prácticos en seis áreas de emprendimiento y tecnología.
               </p>
               <Link to="/publicaciones" className="stat-card__link">
                 Gestionar publicaciones →
               </Link>
             </article>
           </div>
+
+          <section className="dashboard-block" aria-labelledby="topics-heading">
+            <div className="section-subheader">
+              <div>
+                <h2 id="topics-heading" className="section-subtitle">
+                  Áreas editoriales de EmprendeIA
+                </h2>
+                <p className="section-caption">
+                  Explora guías especializadas en creación de negocios, IA
+                  aplicada, marketing, finanzas, automatización e innovación.
+                </p>
+              </div>
+            </div>
+            <div className="topics-grid">
+              {CATEGORIES.map((category) => (
+                <Link
+                  key={category.id}
+                  to={`/publicaciones?categoria=${category.id}`}
+                  className="topic-card"
+                >
+                  <img
+                    src={category.coverImage}
+                    alt={category.label}
+                    className="topic-card__thumb"
+                    loading="lazy"
+                  />
+                  <div className="topic-card__body">
+                    <h3 className="topic-card__title">{category.label}</h3>
+                    <p className="topic-card__desc">{category.description}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
 
           <section className="dashboard-block" aria-labelledby="shortcuts-heading">
             <div className="section-subheader">
@@ -131,10 +170,10 @@ function HomePage() {
             <div className="shortcuts-grid">
               <Link to="/usuarios" className="shortcut-card">
                 <div>
-                  <h3 className="shortcut-card__title">Directorio de Usuarios</h3>
+                  <h3 className="shortcut-card__title">Directorio de Autores</h3>
                   <p className="shortcut-card__desc">
-                    Consulta nombre, correo, empresa y las publicaciones por
-                    autor.
+                    Consulta la información de cada colaborador y filtra sus
+                    publicaciones educativas.
                   </p>
                 </div>
                 <span className="shortcut-card__arrow" aria-hidden="true">
@@ -145,11 +184,11 @@ function HomePage() {
               <Link to="/publicaciones" className="shortcut-card">
                 <div>
                   <h3 className="shortcut-card__title">
-                    Gestor de Publicaciones
+                    Biblioteca y Gestor Editorial
                   </h3>
                   <p className="shortcut-card__desc">
-                    Visualiza el catálogo completo y crea, edita o elimina
-                    publicaciones.
+                    Lee los artículos por categoría y crea, edita o elimina
+                    publicaciones durante tu sesión.
                   </p>
                 </div>
                 <span className="shortcut-card__arrow" aria-hidden="true">
@@ -169,8 +208,8 @@ function HomePage() {
                   Actividad reciente
                 </h2>
                 <p className="section-caption">
-                  Últimas {recentPosts.length} publicaciones registradas en la
-                  plataforma.
+                  Últimas {recentPosts.length} publicaciones destacadas de
+                  EmprendeIA.
                 </p>
               </div>
               <Link to="/publicaciones" className="btn btn-secondary btn-sm">

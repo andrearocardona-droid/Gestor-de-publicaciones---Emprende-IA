@@ -1,3 +1,8 @@
+import {
+  adaptPosts,
+  getCategoryMeta,
+} from '../utils/editorialCatalog.js'
+
 const BASE_URL = 'https://jsonplaceholder.typicode.com'
 
 /**
@@ -41,25 +46,53 @@ export function getUserById(userId, options) {
   return request(`/users/${encodeURIComponent(userId)}`, options)
 }
 
-export function getPosts(options) {
-  return request('/posts', options)
+export async function getPosts(options) {
+  const data = await request('/posts', options)
+  return adaptPosts(data)
 }
 
-export function getPostsByUser(userId, options) {
-  return request(`/users/${encodeURIComponent(userId)}/posts`, options)
+export async function getPostsByUser(userId, options) {
+  const data = await request(
+    `/users/${encodeURIComponent(userId)}/posts`,
+    options
+  )
+  return adaptPosts(data)
 }
 
-export function createPost(postData, options) {
-  return jsonRequest('/posts', 'POST', postData, options)
+export async function createPost(postData, options) {
+  const created = await jsonRequest('/posts', 'POST', postData, options)
+  const categoryMeta = getCategoryMeta(postData.category)
+
+  return {
+    ...created,
+    category: categoryMeta.id,
+    categoryLabel: categoryMeta.label,
+    coverImage: categoryMeta.coverImage,
+    readTime: '3 min',
+  }
 }
 
-export function updatePost(postId, postData, options) {
-  return jsonRequest(
+export async function updatePost(postId, postData, options) {
+  const updated = await jsonRequest(
     `/posts/${encodeURIComponent(postId)}`,
     'PATCH',
     postData,
     options
   )
+  const categoryMeta = postData.category
+    ? getCategoryMeta(postData.category)
+    : null
+
+  return {
+    ...updated,
+    ...(categoryMeta
+      ? {
+          category: categoryMeta.id,
+          categoryLabel: categoryMeta.label,
+          coverImage: categoryMeta.coverImage,
+        }
+      : {}),
+  }
 }
 
 export function deletePost(postId, options) {

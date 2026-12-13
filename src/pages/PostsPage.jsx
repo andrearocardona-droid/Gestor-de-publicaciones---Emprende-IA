@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import AlertBanner from '../components/AlertBanner.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import PostCard from '../components/PostCard.jsx'
@@ -11,6 +12,7 @@ import {
   getUsers,
   updatePost,
 } from '../services/api.js'
+import { CATEGORIES } from '../utils/editorialCatalog.js'
 
 function PostsPage() {
   const [posts, setPosts] = useState([])
@@ -19,6 +21,12 @@ function PostsPage() {
   const [error, setError] = useState(null)
   const [retryCount, setRetryCount] = useState(0)
 
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawCategory = searchParams.get('categoria') || 'all'
+  const selectedCategory = CATEGORIES.some((c) => c.id === rawCategory)
+    ? rawCategory
+    : 'all'
+
   const [formMode, setFormMode] = useState(null) // null | 'create' | 'edit'
   const [editingPost, setEditingPost] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -26,7 +34,7 @@ function PostsPage() {
   const [postToDelete, setPostToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
-  const [feedback, setFeedback] = useState(null) // { type: 'success' | 'error', message: string }
+  const [feedback, setFeedback] = useState(null)
   const formContainerRef = useRef(null)
 
   useEffect(() => {
@@ -62,10 +70,35 @@ function PostsPage() {
     return new Map(users.map((user) => [user.id, user.name]))
   }, [users])
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map()
+    for (const post of posts) {
+      counts.set(post.category, (counts.get(post.category) || 0) + 1)
+    }
+    return counts
+  }, [posts])
+
+  const filteredPosts = useMemo(() => {
+    if (selectedCategory === 'all') return posts
+    return posts.filter((post) => post.category === selectedCategory)
+  }, [posts, selectedCategory])
+
+  function handleSelectCategory(categoryId) {
+    if (categoryId === 'all') {
+      setSearchParams({})
+    } else {
+      setSearchParams({ categoria: categoryId })
+    }
+  }
+
   function openCreateForm() {
     setEditingPost(null)
     setFormMode('create')
     setFeedback(null)
+    formContainerRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    })
   }
 
   function openEditForm(post) {
@@ -110,6 +143,14 @@ function PostsPage() {
           }
           return [newPost, ...prevPosts]
         })
+
+        if (
+          selectedCategory !== 'all' &&
+          selectedCategory !== payload.category
+        ) {
+          setSearchParams({})
+        }
+
         setFeedback({
           type: 'success',
           message: `Publicación "${payload.title}" creada correctamente.`,
@@ -182,19 +223,25 @@ function PostsPage() {
 
   return (
     <section className="page-section">
-      <header className="page-header">
+      <header className="editorial-banner">
         <div>
-          <span className="page-badge">Catálogo y gestión</span>
-          <h1 className="page-title">Publicaciones</h1>
+          <span className="page-badge">Biblioteca EmprendeIA</span>
+          <h1 className="page-title">
+            Publicaciones de Emprendimiento, Innovación e IA
+          </h1>
           <p className="page-description">
-            Consulta, crea, edita y elimina publicaciones utilizando la API
-            pública JSONPlaceholder.
+            Guías prácticas sobre creación de negocios, inteligencia artificial
+            aplicada, marketing digital, finanzas y automatización. Crea, edita
+            o filtra artículos por categoría.
           </p>
         </div>
 
         <div className="page-header__actions">
           {!loading && !error && (
-            <span className="count-pill">{posts.length} publicaciones</span>
+            <span className="count-pill">
+              {filteredPosts.length}{' '}
+              {filteredPosts.length === 1 ? 'artículo' : 'artículos'}
+            </span>
           )}
           {!loading && !error && (
             <button
@@ -228,8 +275,39 @@ function PostsPage() {
         )}
       </div>
 
+      {!loading && !error && posts.length > 0 && (
+        <div
+          className="category-filter-bar"
+          role="group"
+          aria-label="Filtrar publicaciones por categoría"
+        >
+          <button
+            type="button"
+            className={`filter-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
+            onClick={() => handleSelectCategory('all')}
+          >
+            Todas ({posts.length})
+          </button>
+          {CATEGORIES.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={`filter-pill ${
+                selectedCategory === category.id ? 'is-active' : ''
+              }`}
+              onClick={() => handleSelectCategory(category.id)}
+            >
+              {category.label} ({categoryCounts.get(category.id) || 0})
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading && (
-        <StateFeedback type="loading" message="Cargando publicaciones..." />
+        <StateFeedback
+          type="loading"
+          message="Cargando biblioteca de publicaciones..."
+        />
       )}
 
       {!loading && error && (
@@ -247,9 +325,24 @@ function PostsPage() {
         />
       )}
 
-      {!loading && !error && posts.length > 0 && (
+      {!loading && !error && posts.length > 0 && filteredPosts.length === 0 && (
+        <div className="state-feedback state-feedback--empty">
+          <p className="state-feedback__text">
+            No hay publicaciones registradas en esta categoría por el momento.
+          </p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => handleSelectCategory('all')}
+          >
+            Mostrar todas las categorías
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && filteredPosts.length > 0 && (
         <div className="cards-grid cards-grid--posts">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <PostCard
               key={post.id}
               post={post}

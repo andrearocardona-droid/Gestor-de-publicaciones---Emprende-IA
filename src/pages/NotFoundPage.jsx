@@ -6,7 +6,7 @@ function NotFoundPage() {
       <span className="page-badge">404</span>
       <h1 className="page-title">Página no encontrada</h1>
       <p className="page-description">
-        La ruta solicitada no existe dentro del Gestor de Publicaciones.
+        La ruta solicitada no existe dentro de EmprendeIA.
       </p>
       <div className="quick-links">
         <Link to="/" className="btn btn-primary">

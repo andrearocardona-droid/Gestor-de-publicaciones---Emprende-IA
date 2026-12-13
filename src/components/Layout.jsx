@@ -9,7 +9,8 @@ function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        Gestor de Publicaciones · Proyecto Académico (React + Vite)
+        EmprendeIA · Medio digital de emprendimiento, innovación e inteligencia
+        artificial
       </footer>
     </div>
   )

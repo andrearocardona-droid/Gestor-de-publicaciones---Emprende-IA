@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CATEGORIES } from '../utils/editorialCatalog.js'
 
 function PostForm({
   mode = 'create',
@@ -12,6 +13,9 @@ function PostForm({
   const [userId, setUserId] = useState(() =>
     isEdit && initialPost ? String(initialPost.userId ?? '') : ''
   )
+  const [category, setCategory] = useState(() =>
+    isEdit && initialPost ? initialPost.category ?? '' : ''
+  )
   const [title, setTitle] = useState(() =>
     isEdit && initialPost ? initialPost.title ?? '' : ''
   )
@@ -23,10 +27,12 @@ function PostForm({
   useEffect(() => {
     if (isEdit && initialPost) {
       setUserId(String(initialPost.userId ?? ''))
+      setCategory(initialPost.category ?? '')
       setTitle(initialPost.title ?? '')
       setBody(initialPost.body ?? '')
     } else {
       setUserId('')
+      setCategory('')
       setTitle('')
       setBody('')
     }
@@ -35,6 +41,7 @@ function PostForm({
 
   function resetForm() {
     setUserId('')
+    setCategory('')
     setTitle('')
     setBody('')
     setErrors({})
@@ -44,7 +51,10 @@ function PostForm({
     const nextErrors = {}
 
     if (!isEdit && !String(userId).trim()) {
-      nextErrors.userId = 'Debes seleccionar un usuario.'
+      nextErrors.userId = 'Debes seleccionar un autor.'
+    }
+    if (!String(category).trim()) {
+      nextErrors.category = 'Debes seleccionar una categoría.'
     }
     if (!title.trim()) {
       nextErrors.title = 'El título es obligatorio.'
@@ -63,11 +73,13 @@ function PostForm({
 
     const payload = isEdit
       ? {
+          category,
           title: title.trim(),
           body: body.trim(),
         }
       : {
           userId: Number(userId),
+          category,
           title: title.trim(),
           body: body.trim(),
         }
@@ -90,14 +102,14 @@ function PostForm({
           <span className="page-badge">
             {isEdit
               ? `Editando publicación #${initialPost?.id}`
-              : 'Nueva publicación'}
+              : 'Nueva publicación educativa'}
           </span>
           <h2 className="post-form-card__title">
             {isEdit ? 'Editar publicación' : 'Crear publicación'}
           </h2>
           {isEdit && initialPost && (
             <p className="post-form-card__subtitle">
-              Autor: {authorName || `Usuario #${initialPost.userId}`}
+              Autor: {authorName || `Autor #${initialPost.userId}`}
             </p>
           )}
         </div>
@@ -111,38 +123,71 @@ function PostForm({
         </button>
       </div>
 
-      {!isEdit && (
+      <div className="form-grid">
+        {!isEdit && (
+          <div className="form-field">
+            <label htmlFor="post-user" className="form-label">
+              Autor <span className="required-mark">*</span>
+            </label>
+            <select
+              id="post-user"
+              className={`form-control ${errors.userId ? 'form-control--error' : ''}`}
+              value={userId}
+              onChange={(e) => {
+                setUserId(e.target.value)
+                if (errors.userId) {
+                  setErrors((prev) => ({ ...prev, userId: undefined }))
+                }
+              }}
+              disabled={submitting}
+              aria-invalid={Boolean(errors.userId)}
+            >
+              <option value="">Selecciona un autor...</option>
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name}
+                </option>
+              ))}
+            </select>
+            {errors.userId && (
+              <p className="form-error" role="alert">
+                {errors.userId}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="form-field">
-          <label htmlFor="post-user" className="form-label">
-            Usuario <span className="required-mark">*</span>
+          <label htmlFor="post-category" className="form-label">
+            Categoría temática <span className="required-mark">*</span>
           </label>
           <select
-            id="post-user"
-            className={`form-control ${errors.userId ? 'form-control--error' : ''}`}
-            value={userId}
+            id="post-category"
+            className={`form-control ${errors.category ? 'form-control--error' : ''}`}
+            value={category}
             onChange={(e) => {
-              setUserId(e.target.value)
-              if (errors.userId) {
-                setErrors((prev) => ({ ...prev, userId: undefined }))
+              setCategory(e.target.value)
+              if (errors.category) {
+                setErrors((prev) => ({ ...prev, category: undefined }))
               }
             }}
             disabled={submitting}
-            aria-invalid={Boolean(errors.userId)}
+            aria-invalid={Boolean(errors.category)}
           >
-            <option value="">Selecciona un usuario...</option>
-            {users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name} (@{user.username || `user${user.id}`})
+            <option value="">Selecciona una categoría...</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.label}
               </option>
             ))}
           </select>
-          {errors.userId && (
+          {errors.category && (
             <p className="form-error" role="alert">
-              {errors.userId}
+              {errors.category}
             </p>
           )}
         </div>
-      )}
+      </div>
 
       <div className="form-field">
         <label htmlFor="post-title" className="form-label">
@@ -152,7 +197,7 @@ function PostForm({
           id="post-title"
           type="text"
           className={`form-control ${errors.title ? 'form-control--error' : ''}`}
-          placeholder="Escribe el título de la publicación"
+          placeholder="Ej. Cómo crear un plan de negocios con inteligencia artificial"
           value={title}
           onChange={(e) => {
             setTitle(e.target.value)
@@ -178,7 +223,7 @@ function PostForm({
           id="post-body"
           rows={4}
           className={`form-control form-textarea ${errors.body ? 'form-control--error' : ''}`}
-          placeholder="Escribe el contenido de la publicación"
+          placeholder="Redacta una explicación clara, práctica y educativa para los lectores..."
           value={body}
           onChange={(e) => {
             setBody(e.target.value)
@@ -213,7 +258,7 @@ function PostForm({
           {submitting
             ? isEdit
               ? 'Guardando cambios...'
-              : 'Creando publicación...'
+              : 'Publicando artículo...'
             : isEdit
               ? 'Guardar cambios'
               : 'Crear publicación'}

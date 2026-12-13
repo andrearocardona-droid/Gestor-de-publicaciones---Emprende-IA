@@ -20,7 +20,7 @@ function UsersPage() {
         setUsers(Array.isArray(data) ? data : [])
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setError(err.message || 'No se pudieron cargar los usuarios.')
+          setError(err.message || 'No se pudieron cargar los autores.')
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -36,22 +36,22 @@ function UsersPage() {
 
   return (
     <section className="page-section">
-      <header className="page-header">
+      <header className="editorial-banner">
         <div>
-          <span className="page-badge">Directorio</span>
-          <h1 className="page-title">Usuarios</h1>
+          <span className="page-badge">Comunidad EmprendeIA</span>
+          <h1 className="page-title">Autores y colaboradores</h1>
           <p className="page-description">
-            Autores registrados en JSONPlaceholder. Selecciona un usuario para
-            consultar sus publicaciones.
+            Emprendedores, especialistas y redactores que comparten guías de
+            negocios, marketing digital, finanzas e inteligencia artificial.
           </p>
         </div>
         {!loading && !error && (
-          <span className="count-pill">{users.length} usuarios</span>
+          <span className="count-pill">{users.length} autores</span>
         )}
       </header>
 
       {loading && (
-        <StateFeedback type="loading" message="Cargando usuarios..." />
+        <StateFeedback type="loading" message="Cargando autores..." />
       )}
 
       {!loading && error && (
@@ -65,7 +65,7 @@ function UsersPage() {
       {!loading && !error && users.length === 0 && (
         <StateFeedback
           type="empty"
-          message="No se encontraron usuarios disponibles."
+          message="No se encontraron autores disponibles."
         />
       )}
 
@@ -75,22 +75,22 @@ function UsersPage() {
             <article key={user.id} className="user-card">
               <div className="user-card__header">
                 <div className="user-avatar" aria-hidden="true">
-                  {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                  {user.name?.charAt(0)?.toUpperCase() || 'A'}
                 </div>
                 <div>
                   <h2 className="user-card__name">{user.name}</h2>
-                  <span className="user-card__id">Usuario #{user.id}</span>
+                  <span className="user-card__id">Autor #{user.id}</span>
                 </div>
               </div>
 
               <dl className="user-card__details">
                 <div className="detail-row">
-                  <dt>Correo</dt>
+                  <dt>Correo electrónico</dt>
                   <dd>{user.email}</dd>
                 </div>
                 <div className="detail-row">
-                  <dt>Empresa</dt>
-                  <dd>{user.company?.name || 'Sin empresa registrada'}</dd>
+                  <dt>Organización</dt>
+                  <dd>{user.company?.name || 'Colaborador independiente'}</dd>
                 </div>
               </dl>
 

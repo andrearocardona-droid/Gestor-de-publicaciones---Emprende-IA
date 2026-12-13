@@ -30,7 +30,7 @@ function UserDetailPage() {
           setUser(null)
           setPosts([])
           setError(
-            err.message || 'No se pudo cargar la información del usuario.'
+            err.message || 'No se pudo cargar la información del autor.'
           )
         }
       } finally {
@@ -49,7 +49,7 @@ function UserDetailPage() {
     <section className="page-section">
       <div className="breadcrumb-bar">
         <Link to="/usuarios" className="btn btn-secondary">
-          ← Volver a Usuarios
+          ← Volver a Autores
         </Link>
         <Link to="/publicaciones" className="btn btn-secondary">
           Ver todas las publicaciones
@@ -59,7 +59,7 @@ function UserDetailPage() {
       {loading && (
         <StateFeedback
           type="loading"
-          message={`Cargando información del usuario #${id}...`}
+          message={`Cargando perfil del autor #${id}...`}
         />
       )}
 
@@ -74,7 +74,7 @@ function UserDetailPage() {
       {!loading && !error && !user && (
         <StateFeedback
           type="empty"
-          message={`No se encontraron datos para el usuario #${id}.`}
+          message={`No se encontraron datos para el autor #${id}.`}
         />
       )}
 
@@ -83,10 +83,10 @@ function UserDetailPage() {
           <article className="profile-card">
             <div className="profile-card__top">
               <div className="user-avatar user-avatar--lg" aria-hidden="true">
-                {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                {user.name?.charAt(0)?.toUpperCase() || 'A'}
               </div>
               <div>
-                <span className="page-badge">Usuario #{user.id}</span>
+                <span className="page-badge">Autor #{user.id}</span>
                 <h1 className="page-title">{user.name}</h1>
               </div>
             </div>
@@ -97,12 +97,12 @@ function UserDetailPage() {
                 <dd>{user.email}</dd>
               </div>
               <div className="profile-stat">
-                <dt>Empresa</dt>
-                <dd>{user.company?.name || 'Sin empresa registrada'}</dd>
+                <dt>Organización</dt>
+                <dd>{user.company?.name || 'Colaborador independiente'}</dd>
               </div>
               <div className="profile-stat">
                 <dt>Publicaciones</dt>
-                <dd>{posts.length} registradas</dd>
+                <dd>{posts.length} artículos publicados</dd>
               </div>
             </dl>
           </article>
@@ -111,13 +111,13 @@ function UserDetailPage() {
             <h2 className="section-subtitle">
               Publicaciones de {user.name}
             </h2>
-            <span className="count-pill">{posts.length} publicaciones</span>
+            <span className="count-pill">{posts.length} artículos</span>
           </header>
 
           {posts.length === 0 ? (
             <StateFeedback
               type="empty"
-              message="Este usuario aún no tiene publicaciones registradas."
+              message="Este autor aún no tiene publicaciones registradas."
             />
           ) : (
             <div className="cards-grid cards-grid--posts">
